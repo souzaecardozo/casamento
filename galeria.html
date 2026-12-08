@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Franciele &amp; João</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, system-ui, sans-serif; background: #2A231D; color: #fff; }
+  header { padding: 16px; text-align: center; }
+  header h1 { margin: 0; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 2.6rem; color: #F3E9DA; }
+  header a { color: #D9B98A; margin: 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; padding: 8px; }
+  .item { position: relative; aspect-ratio: 1; background: #3B322A; border-radius: 8px; overflow: hidden; cursor: pointer; }
+  .item img { width: 100%; height: 100%; object-fit: cover; }
+  .item .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3rem; text-shadow: 0 0 10px #000; }
+  .item .autor { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: .8rem; background: rgba(0,0,0,.55); }
+  .recados { padding: 8px; }
+  .grupo { margin: 12px 8px; padding: 6px 0 4px; background: #332A23; border-radius: 14px; }
+  .grupo h3 { margin: 6px 12px 4px; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 2rem; color: #F3E9DA; }
+  .grupo h3 small { margin-left: 10px; font-family: Montserrat, sans-serif; font-size: .8rem; color: #D9B98A; }
+  .grupo .recado { margin: 8px; }
+  .recado { background: #3B322A; border-radius: 8px; padding: 12px; margin-bottom: 8px; white-space: pre-wrap; }
+  .recado b { color: #D9B98A; display: block; margin-bottom: 4px; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #modal iframe, #modal img { width: 92vw; height: 80vh; border: 0; object-fit: contain; }
+  #fechar { position: absolute; top: 10px; right: 16px; font-size: 2rem; cursor: pointer; }
+  /* Telão */
+  #telao { position: fixed; inset: 0; background: radial-gradient(circle, #3B322A, #1E1915); display: flex; align-items: center; justify-content: center; }
+  #telao img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+  #telao .txt { max-width: 80vw; font-family: 'Cormorant Garamond', serif; color: #FAF6EF; font-size: 3.4vw; text-align: center; white-space: pre-wrap; }
+  #telao .txt b { display: block; color: #D9B98A; margin-top: 20px; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 3vw; }
+  #telao .leg { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 2vw; text-shadow: 0 0 8px #000; }
+  #telao .novo { position: absolute; top: 24px; left: 24px; padding: 10px 20px; border-radius: 30px;
+                 background: #C4567A; color: #fff; font: 600 1.6vw Montserrat, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  #btnTela { position: fixed; top: 16px; right: 16px; z-index: 20; padding: 10px 16px; border: 1px solid #D9B98A;
+             border-radius: 10px; background: rgba(42,35,29,.8); color: #F3E9DA; font: 600 15px Montserrat, sans-serif;
+             cursor: pointer; transition: opacity .5s; }
+  #btnTela.oculto { opacity: 0; pointer-events: none; }
+  #dica { position: fixed; top: 70px; right: 16px; z-index: 20; padding: 10px 14px; border-radius: 10px;
+          background: rgba(42,35,29,.9); color: #F3E9DA; font: 14px Montserrat, sans-serif; display: none; }
+  body.telao { cursor: none; } body.telao.mouse { cursor: default; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><span id="fechar" onclick="fechar()">✕</span><div id="modalConteudo"></div></div>
+
+<script>
+  // ============================ CONFIGURAÇÃO ============================
+  // Link do Google Apps Script (termina em /exec). Se mudar, troque só esta linha.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyYpkWI1BA3RNjQIRwhVdc5HitKqhHnyrWGo763q5-CWFPXR3aRuJrAvxgPvOWo1sqB/exec';
+  // =====================================================================
+  const PARAMS = new URLSearchParams(location.search);
+  async function run(fn) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    const resp = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) });
+    if (!resp.ok) throw new Error('Sem conexão com o servidor (' + resp.status + ').');
+    const j = await resp.json();
+    if (j.erro) throw new Error(j.erro);
+    return j.r;
+  }
+  const MODO = PARAMS.get('p') || 'galeria';
+  const CHAVE = PARAMS.get('k') || '';
+  const EVENTO = document.title;
+  let dados = { arquivos: [], recados: [] };
+  let slide = 0, timerSlide = null;
+
+  const thumb = function (id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 600); };
+  function el(tag, attrs, filhos) {
+    const e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'onclick') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (filhos || []).forEach(function (f) { e.appendChild(f); });
+    return e;
+  }
+
+  function carregar() {
+    run('listarConteudo', CHAVE, MODO).then(function (d) {
+      if (MODO === 'telao' && d.fora) { telaoEspera(d); return; }
+      dados = d;
+      if (MODO === 'telao') { emEspera = false; atualizarFila(); if (!timerSlide) proximo(); } else desenharGaleria();
+    }).catch(function (e) {
+      if (MODO === 'telao' && dados.arquivos.length) return; // sem internet por um instante: o telão continua
+      document.getElementById('app').textContent = 'Erro: ' + (e.message || e);
+    });
+  }
+
+  // Agrupa por quem mandou (junta "João" do recado com "Joao" do arquivo)
+  function chavePessoa(n) {
+    return String(n || 'Convidado').replace(/[-_]+/g, ' ').toLowerCase().normalize('NFD')
+      .replace(/[^a-z0-9 ]+/g, '').replace(/ +/g, ' ').trim() || 'convidado';
+  }
+  function agrupar(lista) {
+    const g = {}, ordem = [];
+    lista.forEach(function (it) {
+      const k = chavePessoa(it.autor);
+      if (!g[k]) { g[k] = { nome: it.autor || 'Convidado', itens: [], ultimo: 0 }; ordem.push(k); }
+      if (it.tipo === 'recado' && it.autor) g[k].nome = it.autor; // o recado guarda o nome com acentos
+      g[k].itens.push(it);
+      g[k].ultimo = Math.max(g[k].ultimo, it.data || 0);
+    });
+    return ordem.map(function (k) { return g[k]; }).sort(function (a, b) { return b.ultimo - a.ultimo; });
+  }
+  function contar(itens) {
+    const n = { video: 0, foto: 0, recado: 0 };
+    itens.forEach(function (it) { n[it.tipo] = (n[it.tipo] || 0) + 1; });
+    const p = [];
+    if (n.video) p.push(n.video + (n.video > 1 ? ' vídeos' : ' vídeo'));
+    if (n.foto) p.push(n.foto + (n.foto > 1 ? ' fotos' : ' foto'));
+    if (n.recado) p.push(n.recado + (n.recado > 1 ? ' recados' : ' recado'));
+    return p.join(' • ');
+  }
+
+  function desenharGaleria() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const todos = dados.arquivos.concat(dados.recados.map(function (r) { return Object.assign({ tipo: 'recado' }, r); }));
+    const grupos = agrupar(todos);
+    app.appendChild(el('header', {}, [
+      el('h1', { text: document.title }),
+      el('p', { text: grupos.length + ' pessoas • ' + contar(todos) + ' • 🔒 = só para os noivos' })
+    ]));
+    grupos.forEach(function (gr) {
+      const midia = gr.itens.filter(function (it) { return it.tipo !== 'recado'; });
+      const recs = gr.itens.filter(function (it) { return it.tipo === 'recado'; });
+      const sec = el('section', { class: 'grupo' }, [el('h3', {}, [document.createTextNode(gr.nome), el('small', { text: contar(gr.itens) })])]);
+      if (midia.length) {
+        const grid = el('div', { class: 'grid' });
+        midia.forEach(function (a) {
+          const filhos = [el('img', { src: thumb(a.id), loading: 'lazy', alt: '' })];
+          if (a.tipo === 'video') filhos.push(el('div', { class: 'play', text: '▶' }));
+          if (a.telao === false) filhos.push(el('div', { class: 'autor', text: '🔒 só noivos' }));
+          grid.appendChild(el('div', { class: 'item', onclick: function () { abrir(a); } }, filhos));
+        });
+        sec.appendChild(grid);
+      }
+      recs.forEach(function (r) {
+        sec.appendChild(el('div', { class: 'recado' }, [el('b', { text: r.telao === false ? '🔒 só noivos' : '✉️ Recado' }), document.createTextNode(r.texto)]));
+      });
+      app.appendChild(sec);
+    });
+  }
+
+  function abrir(a) {
+    const c = document.getElementById('modalConteudo');
+    c.innerHTML = '';
+    if (a.tipo === 'video') c.appendChild(el('iframe', { src: 'https://drive.google.com/file/d/' + a.id + '/preview', allow: 'autoplay' }));
+    else c.appendChild(el('img', { src: thumb(a.id, 1600), alt: '' }));
+    document.getElementById('modal').style.display = 'flex';
+  }
+  function fechar() {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('modalConteudo').innerHTML = '';
+  }
+
+  // ---------- Telão: novidades primeiro, depois tudo em ordem aleatória ----------
+  const vistos = {};      // itens já conhecidos pelo telão
+  let fila = [];          // novidades aguardando a vez (prioridade)
+  let sacola = [];        // ordem aleatória do restante
+  let primeiraCarga = true;
+
+  function chave(it) { return it.tipo === 'recado' ? 'r' + it.data + it.autor : it.id; }
+  function todosItens() {
+    const liberado = function (x) { return x.telao !== false; };
+    return dados.arquivos.filter(liberado).map(function (a) { return { tipo: a.tipo, id: a.id, autor: a.autor, data: a.data }; })
+      .concat(dados.recados.filter(liberado).map(function (r) { return { tipo: 'recado', autor: r.autor, texto: r.texto, data: r.data }; }));
+  }
+  function embaralhar(v) {
+    for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = v[i]; v[i] = v[j]; v[j] = t; }
+    return v;
+  }
+  function atualizarFila() {
+    const novos = [];
+    todosItens().forEach(function (it) {
+      const k = chave(it);
+      if (!vistos[k]) { vistos[k] = true; if (!primeiraCarga) novos.push(it); }
+    });
+    novos.sort(function (a, b) { return a.data - b.data; }); // o que chegou primeiro passa primeiro
+    fila = fila.concat(novos);
+    primeiraCarga = false;
+  }
+  function escolher() {
+    if (fila.length) { const it = fila.shift(); it.novo = true; return it; }
+    const atuais = {};
+    todosItens().forEach(function (it) { atuais[chave(it)] = it; });
+    sacola = sacola.filter(function (k) { return atuais[k]; }); // remove o que foi ocultado/apagado
+    if (!sacola.length) sacola = embaralhar(Object.keys(atuais));
+    const k = sacola.shift();
+    return k ? atuais[k] : null;
+  }
+
+  // Fora do horário definido no painel: mostra tela de espera
+  let emEspera = false;
+  function telaoEspera(d) {
+    emEspera = true;
+    clearTimeout(timerSlide); timerSlide = null;
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const quando = function (ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+    const tela = el('div', { id: 'telao' });
+    tela.appendChild(el('div', { class: 'txt' }, [
+      document.createTextNode(d.fora === 'antes' ? 'Em breve, os recados dos convidados aparecem aqui 💌' : 'Obrigado pelo carinho de todos 💛'),
+      el('b', { text: document.title + (d.fora === 'antes' && d.inicio ? ' • a partir de ' + quando(d.inicio) : '') })
+    ]));
+    app.appendChild(tela);
+  }
+
+  function proximo() {
+    if (emEspera) return;
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const tela = el('div', { id: 'telao' });
+    const it = escolher();
+    if (!it) {
+      tela.appendChild(el('div', { class: 'txt', text: 'Escaneie o QR Code e deixe seu recado! 💌' }));
+    } else {
+      if (it.tipo === 'recado') {
+        tela.appendChild(el('div', { class: 'txt' }, [document.createTextNode('“' + it.texto + '”'), el('b', { text: '— ' + it.autor })]));
+      } else if (it.tipo === 'video') {
+        tela.appendChild(el('div', { class: 'leg', text: '🎥 Recado em vídeo de ' + (it.autor || '') }));
+        if (it.novo) tela.appendChild(el('div', { class: 'novo', text: '✨ Acabou de chegar' }));
+        app.appendChild(tela);
+        tocarVideo(tela, it);
+        return;
+      } else {
+        tela.appendChild(el('img', { src: thumb(it.id, 1920), alt: '' }));
+        tela.appendChild(el('div', { class: 'leg', text: '📷 ' + (it.autor || '') }));
+      }
+      if (it.novo) tela.appendChild(el('div', { class: 'novo', text: '✨ Acabou de chegar' }));
+    }
+    app.appendChild(tela);
+    timerSlide = setTimeout(proximo, it && it.novo ? 10000 : 8000);
+  }
+
+  // Toca o vídeo SEM SOM (até 40 s). O arquivo vem pelo próprio Apps Script (não depende de link público).
+  const cacheVideos = {};
+  function tocarVideo(tela, it) {
+    let terminou = false;
+    const img = el('img', { src: thumb(it.id, 1920), alt: '' });
+    tela.insertBefore(img, tela.firstChild);
+    const seguir = function () { if (terminou) return; terminou = true; clearTimeout(timerSlide); timerSlide = setTimeout(proximo, 300); };
+    const soMiniatura = function () { if (terminou) return; clearTimeout(timerSlide); timerSlide = setTimeout(seguir, 8000); };
+    timerSlide = setTimeout(soMiniatura, 30000); // se demorar demais para carregar
+    const tocar = function (url) {
+      if (terminou) return;
+      if (!url) { soMiniatura(); return; }
+      const v = document.createElement('video');
+      v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute('muted', '');
+      v.style.cssText = 'width:100vw;height:100vh;object-fit:contain;';
+      let inicio = 0;
+      const falhou = function () { v.remove(); img.style.display = ''; soMiniatura(); };
+      v.onended = function () { if (Date.now() - inicio < 8000) { v.currentTime = 0; v.play(); } else seguir(); }; // vídeo curto repete até 8 s
+      v.onerror = falhou;
+      v.onplaying = function () { if (inicio) return; inicio = Date.now(); img.style.display = 'none'; clearTimeout(timerSlide); timerSlide = setTimeout(seguir, 40000); };
+      v.src = url;
+      tela.insertBefore(v, tela.firstChild);
+      const p = v.play(); if (p && p.catch) p.catch(falhou);
+    };
+    if (cacheVideos[it.id] !== undefined) { tocar(cacheVideos[it.id]); return; }
+    run('videoParaTelao', CHAVE, it.id).then(function (b64) {
+      let url = null;
+      if (b64) {
+        const bin = atob(b64); const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([u8], { type: 'video/mp4' }));
+      }
+      cacheVideos[it.id] = url;
+      tocar(url);
+    }).catch(function () { tocar(null); });
+  }
+
+  // ---------- Botão de tela cheia (só no telão) ----------
+  if (MODO === 'telao') {
+    document.body.classList.add('telao');
+    const btn = el('button', { id: 'btnTela', text: '⛶ Tela cheia' });
+    const dica = el('div', { id: 'dica', text: 'Aperte F11 no teclado para tela cheia' });
+    document.body.appendChild(btn); document.body.appendChild(dica);
+    btn.onclick = function () {
+      const alvo = document.documentElement;
+      const pedir = alvo.requestFullscreen || alvo.webkitRequestFullscreen;
+      const falhou = function () { dica.style.display = 'block'; setTimeout(function () { dica.style.display = 'none'; }, 5000); };
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      try {
+        const p = pedir ? pedir.call(alvo) : null;
+        if (p && p.catch) p.catch(falhou); else if (!pedir) falhou();
+      } catch (e) { falhou(); }
+    };
+    // esconde botão e cursor quando o mouse fica parado
+    let tmr = null;
+    function mostrar() {
+      btn.classList.remove('oculto'); document.body.classList.add('mouse');
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { btn.classList.add('oculto'); document.body.classList.remove('mouse'); }, 3000);
+    }
+    document.addEventListener('mousemove', mostrar);
+    mostrar();
+  }
+
+  carregar();
+  setInterval(carregar, MODO === 'telao' ? 20000 : 60000); // telão busca novidades a cada 20 s
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Franciele &amp; João</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marfim: #FAF6EF; --areia: #EFE6D8; --azul: #8DA7C2; --azul-esc: #5E7C9B;
+    --salvia: #8C9B72; --rosa: #C4567A; --dourado: #B8915F; --texto: #3B322A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, system-ui, sans-serif; background: var(--marfim); color: var(--texto); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 50px; }
+  h1 { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 2.8rem; text-align: center; margin: 6px 0 0; }
+  .sub { text-align: center; color: var(--dourado); letter-spacing: .12em; text-transform: uppercase; font-size: .75rem; margin: 0 0 18px; }
+  h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--azul-esc); margin: 0 0 12px; }
+  .card { background: #fff; border: 1px solid var(--areia); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+          box-shadow: 0 6px 20px rgba(184,145,95,.12); }
+  .telas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .tela { display: block; text-decoration: none; color: #fff; border-radius: 14px; padding: 16px; font-weight: 600; }
+  .tela small { display: block; font-weight: 400; opacity: .9; margin-top: 4px; font-size: .78rem; }
+  .t1 { background: var(--rosa); } .t2 { background: var(--azul-esc); } .t3 { background: var(--salvia); }
+  .link { font-size: .72rem; color: #7a6d5f; word-break: break-all; margin-top: 6px; }
+  .horarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .horarios label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+  .horarios input { width: 100%; padding: 10px; border: 1px solid #ddd2c2; border-radius: 10px; font-family: inherit; font-size: .95rem; background: var(--marfim); }
+  .botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  button { border: none; border-radius: 10px; padding: 10px 16px; font-family: inherit; font-weight: 600; cursor: pointer; color: #fff; background: var(--azul-esc); }
+  button.claro { background: var(--areia); color: var(--texto); }
+  button:disabled { opacity: .5; }
+  .estado { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .pill { padding: 6px 12px; border-radius: 20px; font-size: .8rem; font-weight: 600; }
+  .verde { background: #e3eed7; color: #4d6b2c; } .vermelho { background: #f6dfe4; color: #9b2c45; } .amarelo { background: #f6ecd6; color: #8a6a2c; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filtros button { background: var(--areia); color: var(--texto); }
+  .filtros button.ativo { background: var(--texto); color: #fff; }
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .item { border: 1px solid var(--areia); border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .item.oculto { opacity: .5; }
+  .midia { position: relative; aspect-ratio: 4/3; background: var(--areia); cursor: pointer; }
+  .midia img { width: 100%; height: 100%; object-fit: cover; }
+  .midia .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; color: #fff; text-shadow: 0 0 10px #000; }
+  .texto { padding: 14px; font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; min-height: 90px; white-space: pre-wrap; background: var(--marfim); }
+  .info { padding: 10px 12px 4px; font-size: .82rem; }
+  .info b { display: block; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 12px; }
+  .tags span { font-size: .7rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
+  .acoes { display: flex; gap: 6px; padding: 10px 12px 12px; margin-top: auto; }
+  .acoes button { flex: 1; padding: 8px 6px; font-size: .78rem; }
+  .grupo { border: 1px solid var(--areia); border-radius: 16px; padding: 12px; margin-bottom: 14px; background: #fffdf9; }
+  .grupo-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .grupo-topo h3 { margin: 0; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.9rem; }
+  .grupo-topo small { color: #7a6d5f; font-size: .8rem; }
+  .grupo-topo button { margin-left: auto; padding: 7px 12px; font-size: .78rem; }
+  #msg { min-height: 1.2em; font-weight: 600; }
+  .ok { color: #4d6b2c; } .erro { color: #9b2c45; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #modal iframe, #modal img { width: 92vw; height: 82vh; border: 0; object-fit: contain; }
+  #fechar { position: absolute; top: 10px; right: 18px; font-size: 2rem; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Franciele &amp; João</h1>
+  <p class="sub">Painel dos noivos</p>
+
+  <div class="card">
+    <h2>Telas</h2>
+    <div class="telas">
+      <div>
+        <a class="tela t1" id="lkConvidado" target="_blank">📱 Página dos convidados<small>É para onde o QR Code leva</small></a>
+        <div class="link" id="txConvidado"></div>
+      </div>
+      <div>
+        <a class="tela t3" id="lkTelao" target="_blank">📺 Telão<small>Para o DJ abrir no computador do telão</small></a>
+        <div class="link" id="txTelao"></div>
+      </div>
+      <div>
+        <a class="tela t2" id="lkGaleria" target="_blank">🖼️ Galeria<small>Tudo o que chegou, inclusive os privados</small></a>
+        <div class="link" id="txGaleria"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Horários</h2>
+    <div class="horarios">
+      <div><label for="envioInicio">Receber recados a partir de</label><input type="datetime-local" id="envioInicio"></div>
+      <div><label for="envioFim">Parar de receber em</label><input type="datetime-local" id="envioFim"></div>
+      <div><label for="telaoInicio">Telão começa a mostrar em</label><input type="datetime-local" id="telaoInicio"></div>
+      <div><label for="telaoFim">Telão para de mostrar em</label><input type="datetime-local" id="telaoFim"></div>
+    </div>
+    <div class="botoes">
+      <button id="btSalvar" onclick="salvar()">💾 Salvar horários</button>
+      <button class="claro" onclick="limpar()">Sem limite (apagar horários)</button>
+      <span id="msg"></span>
+    </div>
+    <div class="estado" id="estado"></div>
+  </div>
+
+  <div class="card">
+    <h2>O que chegou</h2>
+    <div class="filtros" id="filtros">
+      <button class="ativo" data-f="todos">Todos</button>
+      <button data-f="video">Vídeos</button>
+      <button data-f="foto">Fotos</button>
+      <button data-f="recado">Recados</button>
+      <button data-f="oculto">Ocultos</button>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600"><input type="checkbox" id="agrupar" checked onchange="desenhar()"> 👥 Agrupar por pessoa</label>
+      <button class="claro" onclick="carregar()">🔄 Atualizar</button>
+    </div>
+    <div id="resumo" style="font-size:.85rem;margin-bottom:10px"></div>
+    <div class="lista" id="lista"></div>
+  </div>
+</div>
+
+<div id="modal"><span id="fechar" onclick="fechar()">✕</span><div id="modalConteudo"></div></div>
+
+<script>
+  // ============================ CONFIGURAÇÃO ============================
+  // Link do Google Apps Script (termina em /exec). Se mudar, troque só esta linha.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyYpkWI1BA3RNjQIRwhVdc5HitKqhHnyrWGo763q5-CWFPXR3aRuJrAvxgPvOWo1sqB/exec';
+  // =====================================================================
+  const PARAMS = new URLSearchParams(location.search);
+  async function run(fn) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    const resp = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) });
+    if (!resp.ok) throw new Error('Sem conexão com o servidor (' + resp.status + ').');
+    const j = await resp.json();
+    if (j.erro) throw new Error(j.erro);
+    return j.r;
+  }
+  const CHAVE = PARAMS.get('k') || '';
+  let CHAVE_TELAO = '';
+  const PASTA = location.href.replace(/[^\/]*([?#].*)?$/, ''); // endereço da pasta no GitHub
+  let CFG = {};
+  let itens = [], filtro = 'todos', desvio = 0;
+
+  const thumb = function (id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 500); };
+  function el(tag, attrs, filhos) {
+    const e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'onclick') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (filhos || []).forEach(function (f) { e.appendChild(f); });
+    return e;
+  }
+  function msg(t, cls) { const m = document.getElementById('msg'); m.textContent = t; m.className = cls || ''; }
+
+  // ---------- Links das telas ----------
+  function montarLinks() {
+    const links = {
+      Convidado: PASTA,
+      Telao: PASTA + 'telao.html?k=' + encodeURIComponent(CHAVE_TELAO),
+      Galeria: PASTA + 'galeria.html?k=' + encodeURIComponent(CHAVE)
+    };
+    Object.keys(links).forEach(function (k) {
+      document.getElementById('lk' + k).href = links[k];
+      document.getElementById('tx' + k).textContent = links[k];
+    });
+  }
+
+  // ---------- Horários ----------
+  const CAMPOS = ['envioInicio', 'envioFim', 'telaoInicio', 'telaoFim'];
+  function paraCampo(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+  function preencher() { CAMPOS.forEach(function (k) { document.getElementById(k).value = paraCampo(CFG[k]); }); mostrarEstado(); }
+  function quando(ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  function situacao(ini, fim, nome) {
+    const agora = Date.now() + desvio;
+    if (ini && agora < ini) return { cls: 'amarelo', txt: nome + ': abre ' + quando(ini) };
+    if (fim && agora > fim) return { cls: 'vermelho', txt: nome + ': encerrado' };
+    return { cls: 'verde', txt: nome + ': funcionando' + (fim ? ' até ' + quando(fim) : '') };
+  }
+  function mostrarEstado() {
+    const box = document.getElementById('estado');
+    box.innerHTML = '';
+    [situacao(CFG.envioInicio, CFG.envioFim, 'Envios'), situacao(CFG.telaoInicio, CFG.telaoFim, 'Telão')].forEach(function (s) {
+      box.appendChild(el('span', { class: 'pill ' + s.cls, text: s.txt }));
+    });
+  }
+  async function salvar() {
+    const cfg = {};
+    CAMPOS.forEach(function (k) { const v = document.getElementById(k).value; cfg[k] = v ? new Date(v).getTime() : null; });
+    if (cfg.envioInicio && cfg.envioFim && cfg.envioFim <= cfg.envioInicio) { msg('O fim dos envios precisa ser depois do início.', 'erro'); return; }
+    if (cfg.telaoInicio && cfg.telaoFim && cfg.telaoFim <= cfg.telaoInicio) { msg('O fim do telão precisa ser depois do início.', 'erro'); return; }
+    const b = document.getElementById('btSalvar'); b.disabled = true; msg('Salvando…');
+    try { CFG = await run('salvarConfig', CHAVE, cfg); preencher(); msg('✅ Horários salvos', 'ok'); }
+    catch (e) { msg('Erro: ' + (e.message || e), 'erro'); }
+    b.disabled = false;
+  }
+  function limpar() { CAMPOS.forEach(function (k) { document.getElementById(k).value = ''; }); salvar(); }
+
+  // ---------- Moderação ----------
+  document.getElementById('filtros').addEventListener('click', function (e) {
+    const f = e.target.getAttribute('data-f');
+    if (!f) return;
+    filtro = f;
+    Array.prototype.forEach.call(this.querySelectorAll('[data-f]'), function (b) { b.classList.toggle('ativo', b.getAttribute('data-f') === f); });
+    desenhar();
+  });
+
+  async function carregar() {
+    try {
+      const d = await run('listarTudo', CHAVE);
+      const primeira = !CHAVE_TELAO;
+      itens = d.itens; CFG = d.config; desvio = d.agora - Date.now();
+      if (d.chaveTelao) { CHAVE_TELAO = d.chaveTelao; montarLinks(); }
+      if (primeira) preencher();
+      desenhar(); mostrarEstado();
+    } catch (e) { document.getElementById('lista').textContent = 'Erro: ' + (e.message || e); }
+  }
+
+  function chavePessoa(n) {
+    return String(n || 'Convidado').replace(/[-_]+/g, ' ').toLowerCase().normalize('NFD')
+      .replace(/[^a-z0-9 ]+/g, '').replace(/ +/g, ' ').trim() || 'convidado';
+  }
+  function agrupar(lista) {
+    const g = {}, ordem = [];
+    lista.forEach(function (it) {
+      const k = chavePessoa(it.autor);
+      if (!g[k]) { g[k] = { nome: it.autor || 'Convidado', itens: [], ultimo: 0 }; ordem.push(k); }
+      if (it.tipo === 'recado' && it.autor) g[k].nome = it.autor;
+      g[k].itens.push(it);
+      g[k].ultimo = Math.max(g[k].ultimo, it.data || 0);
+    });
+    return ordem.map(function (k) { return g[k]; }).sort(function (a, b) { return b.ultimo - a.ultimo; });
+  }
+  function contar(itens) {
+    const n = { video: 0, foto: 0, recado: 0 };
+    itens.forEach(function (it) { n[it.tipo]++; });
+    const p = [];
+    if (n.video) p.push(n.video + (n.video > 1 ? ' vídeos' : ' vídeo'));
+    if (n.foto) p.push(n.foto + (n.foto > 1 ? ' fotos' : ' foto'));
+    if (n.recado) p.push(n.recado + (n.recado > 1 ? ' recados' : ' recado'));
+    return p.join(' • ');
+  }
+
+  function desenhar() {
+    const lista = document.getElementById('lista');
+    lista.innerHTML = '';
+    const n = { video: 0, foto: 0, recado: 0, oculto: 0 };
+    itens.forEach(function (it) { n[it.tipo]++; if (it.oculto) n.oculto++; });
+    const visiveis = itens.filter(function (it) {
+      if (filtro === 'todos') return true;
+      if (filtro === 'oculto') return it.oculto;
+      return it.tipo === filtro;
+    });
+    const grupos = agrupar(itens);
+    document.getElementById('resumo').textContent = grupos.length + ' pessoas • ' + n.video + ' vídeos • ' + n.foto + ' fotos • ' + n.recado + ' recados • ' + n.oculto + ' ocultos';
+    if (!visiveis.length) { lista.style.display = 'block'; lista.appendChild(el('p', { text: 'Nada por aqui ainda.' })); return; }
+    if (!document.getElementById('agrupar').checked) {
+      lista.style.display = '';
+      visiveis.forEach(function (it) { lista.appendChild(cartao(it)); });
+      return;
+    }
+    lista.style.display = 'block';
+    agrupar(visiveis).forEach(function (gr) {
+      const todosOcultos = gr.itens.every(function (it) { return it.oculto; });
+      const topo = el('div', { class: 'grupo-topo' }, [
+        el('h3', { text: gr.nome }),
+        el('small', { text: contar(gr.itens) }),
+        el('button', { class: 'claro', text: todosOcultos ? '👁️ Mostrar tudo' : '🙈 Ocultar tudo', onclick: function () { acaoGrupo(gr, todosOcultos ? 'mostrar' : 'ocultar', this); } })
+      ]);
+      const grade = el('div', { class: 'lista' });
+      gr.itens.forEach(function (it) { grade.appendChild(cartao(it)); });
+      lista.appendChild(el('div', { class: 'grupo' }, [topo, grade]));
+    });
+  }
+
+  async function acaoGrupo(gr, a, botao) {
+    botao.disabled = true; botao.textContent = '…';
+    for (const it of gr.itens) {
+      if ((a === 'ocultar') === it.oculto) continue;
+      try { await run('moderar', CHAVE, it.tipo, it.id, a); it.oculto = a === 'ocultar'; }
+      catch (e) { alertaErro(e); break; }
+    }
+    desenhar();
+  }
+
+  function cartao(it) {
+    const filhos = [];
+    if (it.tipo === 'recado') {
+      filhos.push(el('div', { class: 'texto', text: '“' + it.texto + '”' }));
+    } else {
+      const m = [el('img', { src: thumb(it.id), loading: 'lazy', alt: '' })];
+      if (it.tipo === 'video') m.push(el('div', { class: 'play', text: '▶' }));
+      filhos.push(el('div', { class: 'midia', onclick: function () { abrir(it); } }, m));
+    }
+    const icone = it.tipo === 'video' ? '🎥 ' : it.tipo === 'foto' ? '📷 ' : '✉️ ';
+    filhos.push(el('div', { class: 'info' }, [el('b', { text: icone + (it.autor || 'Convidado') }), document.createTextNode(quando(it.data))]));
+    const tags = [];
+    if (it.oculto) tags.push(el('span', { class: 'vermelho', text: '🙈 Oculto' }));
+    tags.push(it.telao ? el('span', { class: 'verde', text: '📺 No telão' }) : el('span', { class: 'amarelo', text: '🔒 Só noivos' }));
+    filhos.push(el('div', { class: 'tags' }, tags));
+    filhos.push(el('div', { class: 'acoes' }, [
+      el('button', { class: it.oculto ? '' : 'claro', text: it.oculto ? '👁️ Mostrar' : '🙈 Ocultar', onclick: function () { acao(it, it.oculto ? 'mostrar' : 'ocultar', this); } }),
+      el('button', { class: 'claro', text: it.telao ? '🔒 Tirar do telão' : '📺 Pôr no telão', onclick: function () { acao(it, it.telao ? 'telaoNao' : 'telaoSim', this); } })
+    ]));
+    return el('div', { class: 'item' + (it.oculto ? ' oculto' : '') }, filhos);
+  }
+
+  async function acao(it, a, botao) {
+    botao.disabled = true; botao.textContent = '…';
+    try {
+      await run('moderar', CHAVE, it.tipo, it.id, a);
+      if (a === 'ocultar') it.oculto = true;
+      if (a === 'mostrar') it.oculto = false;
+      if (a === 'telaoSim') it.telao = true;
+      if (a === 'telaoNao') it.telao = false;
+    } catch (e) { alertaErro(e); }
+    desenhar();
+  }
+  function alertaErro(e) { msg('Erro: ' + (e.message || e), 'erro'); window.scrollTo(0, 0); }
+
+  function abrir(it) {
+    const c = document.getElementById('modalConteudo');
+    c.innerHTML = '';
+    if (it.tipo === 'video') c.appendChild(el('iframe', { src: 'https://drive.google.com/file/d/' + it.id + '/preview', allow: 'autoplay' }));
+    else c.appendChild(el('img', { src: thumb(it.id, 1600), alt: '' }));
+    document.getElementById('modal').style.display = 'flex';
+  }
+  function fechar() { document.getElementById('modal').style.display = 'none'; document.getElementById('modalConteudo').innerHTML = ''; }
+
+  preencher();
+  carregar();
+  setInterval(carregar, 30000);
+</script>
+</body>
+</html>
