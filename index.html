@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franciele &amp; João · Deixe seu recado</title>
+<meta name="description" content="Deixe seu recado em vídeo, foto ou texto para os noivos 💌">
+<meta property="og:title" content="Franciele &amp; João · 12/12/2026">
+<meta property="og:description" content="Deixe seu recado em vídeo, foto ou texto para os noivos 💌">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marfim:  #FAF6EF;  /* fundo  */
+    --areia:   #EFE6D8;  /* cartões */
+    --azul:    #8DA7C2;  /* azul do vestido */
+    --azul-esc:#5E7C9B;
+    --salvia:  #8C9B72;  /* verde do jardim */
+    --rosa:    #C4567A;  /* rosas do buquê */
+    --dourado: #B8915F;  /* luz dourada */
+    --texto:   #3B322A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, system-ui, sans-serif; background: var(--marfim); color: var(--texto); }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 18px 40px; }
+
+  /* Carrossel */
+  .carrossel { position: relative; width: 100%; max-width: 480px; margin: 0 auto; aspect-ratio: 4/5; overflow: hidden; background: var(--areia); }
+  .carrossel .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; overflow: hidden; }
+  .carrossel .slide.ativa { opacity: 1; }
+  .carrossel .fundo { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(22px) brightness(.75); }
+  .carrossel .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center 18%; }
+  .carrossel .slide.retrato img { object-fit: cover; object-position: center 30%; }
+  .carrossel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+                      background: linear-gradient(transparent, rgba(59,50,42,.75)); pointer-events: none; }
+  .titulo { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 2; text-align: center; color: #fff; }
+  .titulo h1 { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 3rem; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  .titulo p { margin: 4px 0 0; letter-spacing: .15em; text-transform: uppercase; font-size: .75rem; }
+  .pontos { position: absolute; bottom: 12px; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; gap: 6px; }
+  .pontos span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.5); transition: .3s; }
+  .pontos span.ativa { background: #fff; width: 18px; border-radius: 4px; }
+
+  .sub { text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--azul-esc); margin: 22px 0 18px; }
+  .sub::before, .sub::after { content: " ❦ "; color: var(--dourado); }
+  .aviso { text-align: center; font-size: .85rem; color: var(--salvia); margin: -8px 0 18px; }
+  .opcao { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-family: Montserrat, sans-serif;
+           font-size: .95rem; font-weight: 600; color: var(--texto); cursor: pointer; }
+  .opcao input { width: 22px; height: 22px; accent-color: var(--azul-esc); }
+  .nota { font-size: .8rem; color: #7a6d5f; margin: 4px 0 0; line-height: 1.4; }
+  .alerta { display: none; color: #b23a48; font-size: .85rem; font-weight: 600; margin: 8px 0 0; }
+  .alerta.ativo { display: block; }
+  .depois { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; max-width: 456px; margin: 0 auto;
+            background: #fff; border: 1px solid var(--areia); border-radius: 18px; padding: 16px; box-shadow: 0 10px 40px rgba(59,50,42,.35); }
+  .depois.ativo { display: block; }
+  .depois p { margin: 0 0 6px; text-align: center; }
+  .carregando { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(59,50,42,.65);
+                align-items: center; justify-content: center; padding: 20px; }
+  .carregando.ativo { display: flex; }
+  .carregando .caixa { background: #fff; border-radius: 20px; padding: 26px 22px; width: 100%; max-width: 340px; text-align: center;
+                       box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .giro { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%; border: 5px solid var(--areia);
+          border-top-color: var(--rosa); border-right-color: var(--dourado); animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .env-titulo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--azul-esc); margin: 0 0 12px; }
+  .env-barra { height: 12px; background: var(--areia); border-radius: 6px; overflow: hidden; }
+  .env-barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--dourado), var(--rosa)); transition: width .4s; }
+  .env-pct { font-size: 1.6rem; font-weight: 600; color: var(--texto); margin: 10px 0 4px; }
+  .env-aviso { font-size: .8rem; color: #7a6d5f; margin: 6px 0 0; }
+  .card-aviso { display: none; background: #fff; border: 1px solid var(--areia); border-radius: 18px; padding: 26px 20px; margin: 10px 0 16px;
+                text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--azul-esc);
+                box-shadow: 0 6px 20px rgba(184,145,95,.12); }
+  .card-aviso small { display: block; margin-top: 10px; font-family: Montserrat, sans-serif; font-size: .85rem; color: #7a6d5f; }
+  body.fechado .card, body.fechado .aviso, body.fechado .sub { display: none; }
+  body.fechado .card-aviso { display: block; }
+  .card { background: #fff; border: 1px solid var(--areia); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+          box-shadow: 0 6px 20px rgba(184,145,95,.12); }
+  label { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.15rem; margin-bottom: 8px; color: var(--azul-esc); }
+  input[type=text], textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd2c2;
+          font-size: 1rem; font-family: inherit; background: var(--marfim); color: var(--texto); }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--azul); border-color: transparent; }
+  textarea { min-height: 90px; resize: vertical; }
+  .btn { display: block; width: 100%; padding: 15px; margin-top: 10px; border: none; border-radius: 12px;
+         font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; color: #fff; background: var(--azul-esc); }
+  .btn.alt { background: var(--rosa); }
+  .btn.claro { background: var(--salvia); }
+  .btn:disabled { opacity: .5; }
+  input[type=file] { display: none; }
+  .barra { height: 10px; background: var(--areia); border-radius: 6px; overflow: hidden; margin-top: 12px; display: none; }
+  .barra div { height: 100%; width: 0; background: var(--dourado); transition: width .3s; }
+  #status { margin-top: 10px; min-height: 1.2em; text-align: center; font-weight: 600; }
+  .ok { color: #5f7a3e; } .erro { color: #b23a48; }
+  footer { text-align: center; color: var(--dourado); font-family: 'Great Vibes', cursive; font-size: 1.6rem; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="carrossel" id="carrossel">
+  <div class="titulo"><h1>Franciele &amp; João</h1><p>12 · dezembro · 2026</p><p>deixe seu recado para nós</p></div>
+  <div class="pontos" id="pontos"></div>
+</div>
+<div class="wrap">
+  <p class="sub">Grave um vídeo, envie uma foto ou escreva</p>
+  <p class="aviso">Por favor, mantenha o bom senso e o respeito 💛</p>
+  <div class="card-aviso" id="avisoHorario"></div>
+
+  <div class="card">
+    <label for="nome">Seu nome</label>
+    <input type="text" id="nome" maxlength="60" placeholder="Ex.: Tia Maria">
+    <p class="alerta" id="alertaNome">⚠️ Esse nome tem palavras impróprias e não será aceito.</p>
+    <label class="opcao"><input type="checkbox" id="telao" checked> 📺 Pode aparecer no telão da festa</label>
+    <p class="nota">No telão os vídeos passam <b>sem som</b>. Os noivos vão assistir tudo depois, com áudio.
+      Desmarque se preferir que <b>só os noivos</b> vejam.</p>
+  </div>
+
+  <div class="card">
+    <button class="btn alt" onclick="abrir('fVideo')">🎥 Gravar vídeo</button>
+    <button class="btn claro" onclick="abrir('fFoto')">📷 Tirar foto</button>
+    <button class="btn" onclick="abrir('fGaleria')">🖼️ Enviar do celular</button>
+    <input type="file" id="fVideo" accept="video/*" capture="user">
+    <input type="file" id="fFoto" accept="image/*" capture="environment">
+    <input type="file" id="fGaleria" accept="image/*,video/*" multiple>
+    <div class="barra" id="barra"><div id="barraFill"></div></div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card">
+    <label for="recado">Recado escrito</label>
+    <textarea id="recado" maxlength="2000" placeholder="Escreva sua mensagem..."></textarea>
+    <p class="alerta" id="alertaRecado">⚠️ Sua mensagem tem palavras impróprias. Ela não será enviada nem exibida no telão. Reescreva, por favor 🙂</p>
+    <button class="btn" id="btnRecado" onclick="enviarRecado()">✉️ Enviar recado</button>
+  </div>
+  <footer>com amor ♡</footer>
+</div>
+
+<div class="depois" id="depois">
+  <p>✅ <b>Enviado!</b> Quer mandar mais alguma coisa?</p>
+  <button class="btn" onclick="continuar()">Enviar mais como <span id="nomeAtual"></span></button>
+  <button class="btn claro" onclick="outraPessoa()">Sou outra pessoa (limpar)</button>
+</div>
+
+<div class="carregando" id="carregando">
+  <div class="caixa">
+    <div class="giro"></div>
+    <p class="env-titulo" id="envTitulo">Enviando…</p>
+    <div class="env-barra" id="envBarraBox"><div id="envBarra"></div></div>
+    <p class="env-pct" id="envPct"></p>
+    <p class="env-aviso">Não feche nem saia desta página até terminar 🙏</p>
+  </div>
+</div>
+
+<script>
+  // ============================ CONFIGURAÇÃO ============================
+  // Link do Google Apps Script (termina em /exec).
+  // Se um dia o link mudar, troque SÓ esta linha. O QR Code continua o mesmo.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyYpkWI1BA3RNjQIRwhVdc5HitKqhHnyrWGo763q5-CWFPXR3aRuJrAvxgPvOWo1sqB/exec';
+  // =====================================================================
+
+  let MAX_MB = 300;
+  const CHUNK = 8 * 1024 * 1024; // 8 MB (múltiplo de 256 KB, exigência do Drive)
+  let ocupado = false;
+
+  // Conversa com o Apps Script sem depender da conta Google do celular
+  async function run(fn) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    const resp = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) });
+    if (!resp.ok) throw new Error('Sem conexão com o servidor (' + resp.status + ').');
+    const j = await resp.json();
+    if (j.erro) throw new Error(j.erro);
+    return j.r;
+  }
+  function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function nome() { return document.getElementById('nome').value.trim(); }
+  function telao() { return document.getElementById('telao').checked; }
+
+  // ---------- Filtro de palavrões (mesma regra do servidor) ----------
+  let PALAVRAS = [], REGEX_RUIM = null;
+  function normalizar(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a')
+      .replace(/[5$]/g, 's').replace(/7/g, 't')
+      .replace(/[^a-z]+/g, ' ').replace(/([a-z])\1+/g, '$1').trim();
+  }
+  function montarFiltro() {
+    if (!PALAVRAS.length) return;
+    REGEX_RUIM = new RegExp('(^|\\s)(' + PALAVRAS.map(function (p) {
+    const prefixo = /\*$/.test(p);
+    const base = normalizar(p.replace(/\*$/, '')).split(' ').join('\\s+');
+    return prefixo ? base + '[a-z]*' : base + '(s|es)?';
+  }).join('|') + ')(?=\\s|$)');
+  }
+  function temPalavrao(t) { if (!REGEX_RUIM) return false; const n = normalizar(t); return REGEX_RUIM.test(n) || REGEX_RUIM.test(n.replace(/\s+/g, '')); }
+
+  function verificar() {
+    const nomeRuim = temPalavrao(nome());
+    const recadoRuim = temPalavrao(document.getElementById('recado').value);
+    document.getElementById('alertaNome').classList.toggle('ativo', nomeRuim);
+    document.getElementById('alertaRecado').classList.toggle('ativo', recadoRuim);
+    document.getElementById('btnRecado').disabled = nomeRuim || recadoRuim;
+    return !nomeRuim && !recadoRuim;
+  }
+  document.getElementById('nome').addEventListener('input', verificar);
+  document.getElementById('recado').addEventListener('input', verificar);
+
+  // ---------- Depois de enviar: continuar ou limpar ----------
+  function guardarNome(v) { try { if (v) localStorage.setItem('nomeConvidado', v); else localStorage.removeItem('nomeConvidado'); } catch (e) {} }
+  try { const salvo = localStorage.getItem('nomeConvidado'); if (salvo) document.getElementById('nome').value = salvo; } catch (e) {}
+  function mostrarDepois() {
+    guardarNome(nome());
+    document.getElementById('nomeAtual').textContent = nome();
+    document.getElementById('depois').classList.add('ativo');
+  }
+  function continuar() { document.getElementById('depois').classList.remove('ativo'); status(''); }
+  function outraPessoa() {
+    document.getElementById('nome').value = '';
+    document.getElementById('recado').value = '';
+    document.getElementById('telao').checked = true;
+    guardarNome('');
+    document.getElementById('depois').classList.remove('ativo');
+    status(''); verificar();
+    window.scrollTo(0, 0);
+    document.getElementById('nome').focus();
+  }
+
+  function status(txt, cls) {
+    const s = document.getElementById('status');
+    s.textContent = txt; s.className = cls || '';
+  }
+  function carregando(titulo, pct) {
+    const box = document.getElementById('carregando');
+    if (titulo === null) { box.classList.remove('ativo'); return; }
+    box.classList.add('ativo');
+    document.getElementById('envTitulo').textContent = titulo;
+    document.getElementById('envBarraBox').style.display = pct === undefined ? 'none' : 'block';
+    document.getElementById('envBarra').style.width = (pct || 0) + '%';
+    document.getElementById('envPct').textContent = pct === undefined ? '' : pct + '%';
+  }
+
+  function barra(pct) {
+    document.getElementById('barra').style.display = pct === null ? 'none' : 'block';
+    document.getElementById('barraFill').style.width = (pct || 0) + '%';
+  }
+
+  function abrir(id) {
+    if (ocupado) return;
+    if (!nome()) { status('Digite seu nome antes 🙂', 'erro'); document.getElementById('nome').focus(); return; }
+    if (temPalavrao(nome())) { status('Use um nome sem palavrões, por favor 🙂', 'erro'); return; }
+    document.getElementById(id).click();
+  }
+
+  ['fVideo', 'fFoto', 'fGaleria'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function (e) {
+      const arquivos = Array.prototype.slice.call(e.target.files || []);
+      e.target.value = '';
+      if (arquivos.length) enviarTodos(arquivos);
+    });
+  });
+
+  function lerPedaco(blob) {
+    return new Promise(function (ok, falha) {
+      const r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { falha(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function mimeDe(f) {
+    if (f.type) return f.type;
+    if (/\.(mov)$/i.test(f.name)) return 'video/quicktime';
+    if (/\.(mp4|m4v|3gp|webm|mkv)$/i.test(f.name)) return 'video/mp4';
+    return 'image/jpeg';
+  }
+
+  async function enviarArquivo(f, i, n) {
+    if (f.size > MAX_MB * 1024 * 1024) throw new Error('"' + f.name + '" passa de ' + MAX_MB + ' MB.');
+    const tipo = mimeDe(f).indexOf('video/') === 0 ? 'vídeo' : 'foto';
+    const rotulo = 'Enviando ' + (n > 1 ? (i + 1) + ' de ' + n : 'sua ' + tipo).replace('sua vídeo', 'seu vídeo') + '…';
+    carregando('Preparando envio…', 0);
+    const sessao = await run('iniciarUpload', f.name, mimeDe(f), f.size, nome(), telao());
+    carregando(rotulo, 1);
+    for (let ini = 0; ini < f.size; ini += CHUNK) {
+      const fim = Math.min(ini + CHUNK, f.size);
+      const b64 = await lerPedaco(f.slice(ini, fim));
+      for (let t = 1; ; t++) {
+        try { await run('enviarPedaco', sessao, b64, ini, f.size); break; }
+        catch (err) { if (t >= 3) throw err; await esperar(2000 * t); }
+      }
+      const pct = Math.round(fim / f.size * 100);
+      barra(pct);
+      carregando(pct >= 100 ? 'Finalizando…' : rotulo, pct);
+      status('Enviando ' + (n > 1 ? (i + 1) + ' de ' + n + ' – ' : '') + pct + '%');
+    }
+  }
+
+  async function enviarTodos(lista) {
+    ocupado = true;
+    let ok = 0;
+    for (let i = 0; i < lista.length; i++) {
+      try { barra(0); await enviarArquivo(lista[i], i, lista.length); ok++; }
+      catch (err) { status('Erro: ' + (err.message || err), 'erro'); }
+    }
+    barra(null);
+    carregando(null);
+    if (ok) { status('✅ Enviado! Obrigado pelo carinho' + (ok > 1 ? ' (' + ok + ' arquivos)' : '') + '!', 'ok'); mostrarDepois(); }
+    ocupado = false;
+  }
+
+  // ---------- Horário de envio (definido no painel dos noivos) ----------
+  let CFG = {}, DESVIO = 0; // DESVIO corrige o relógio do celular
+  function quando(ms) {
+    return new Date(ms).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function conferirHorario() {
+    const agora = Date.now() + DESVIO;
+    const box = document.getElementById('avisoHorario');
+    let msg = '', sub = '';
+    if (CFG.envioInicio && agora < CFG.envioInicio) { msg = '📅 Os recados abrem ' + quando(CFG.envioInicio); sub = 'Volte nesse horário para deixar seu vídeo, foto ou mensagem 💛'; }
+    else if (CFG.envioFim && agora > CFG.envioFim) { msg = '💛 Os envios foram encerrados'; sub = 'Obrigado por participar deste dia com a gente!'; }
+    document.body.classList.toggle('fechado', !!msg);
+    box.textContent = msg;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; box.appendChild(s); }
+  }
+  run('inicioPagina').then(function (d) {
+    PALAVRAS = d.palavras || []; montarFiltro();
+    CFG = d.config || {}; DESVIO = d.agora - Date.now();
+    MAX_MB = d.maxMb || MAX_MB;
+    conferirHorario(); verificar();
+  }).catch(function () {});
+  setInterval(conferirHorario, 30000);
+
+  // ---------- Carrossel ----------
+  const LOCAL = false, FOTOS_LOCAIS = [];
+
+  // Fotos em pé preenchem a tela; fotos deitadas aparecem inteiras sobre um fundo desfocado.
+  // A lista é conferida a cada 3 minutos: foto nova na pasta Carrocel entra sozinha.
+  (function carrossel() {
+    const box = document.getElementById('carrossel');
+    const pontos = document.getElementById('pontos');
+    let slides = [], atual = 0, timer = null, assinatura = '', toqueX = null;
+
+    function ir(n) {
+      if (!slides.length) return;
+      slides[atual].classList.remove('ativa'); pontos.children[atual].className = '';
+      atual = (n + slides.length) % slides.length;
+      slides[atual].classList.add('ativa'); pontos.children[atual].className = 'ativa';
+    }
+    function reiniciar() { clearInterval(timer); timer = setInterval(function () { ir(atual + 1); }, 4500); }
+
+    function montar(urls) {
+      const nova = urls.join('|');
+      if (!urls.length || nova === assinatura) return;
+      assinatura = nova;
+      slides.forEach(function (s) { s.remove(); });
+      pontos.innerHTML = '';
+      atual = 0;
+      slides = urls.map(function (url, i) {
+        const slide = document.createElement('div');
+        slide.className = 'slide' + (i === 0 ? ' ativa' : '');
+        const fundo = document.createElement('div');
+        fundo.className = 'fundo';
+        fundo.style.backgroundImage = 'url("' + url + '")';
+        const img = document.createElement('img');
+        img.alt = '';
+        img.onload = function () { if (img.naturalHeight >= img.naturalWidth) slide.classList.add('retrato'); };
+        img.src = url;
+        slide.appendChild(fundo); slide.appendChild(img);
+        box.insertBefore(slide, box.firstChild);
+        const p = document.createElement('span');
+        if (i === 0) p.className = 'ativa';
+        pontos.appendChild(p);
+        return slide;
+      });
+      reiniciar();
+    }
+
+    function buscar() {
+      if (LOCAL) { montar(FOTOS_LOCAIS.map(function (n) { return 'Carrocel/' + n; })); return; }
+      run('listarCarrossel').then(function (ids) {
+        montar((ids || []).map(function (id) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200'; }));
+      }).catch(function () {});
+    }
+
+    if (LOCAL) {
+      const h = document.querySelector('.titulo h1');
+      if (!h.textContent.trim()) h.textContent = 'Franciele & João';
+    }
+    box.addEventListener('touchstart', function (e) { toqueX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (toqueX === null) return;
+      const dx = e.changedTouches[0].clientX - toqueX; toqueX = null;
+      if (Math.abs(dx) < 40) return;
+      ir(atual + (dx < 0 ? 1 : -1)); reiniciar();
+    });
+    buscar();
+    if (!LOCAL) setInterval(buscar, 180000);
+  })();
+
+  async function enviarRecado() {
+    const txt = document.getElementById('recado').value.trim();
+    if (!nome()) { status('Digite seu nome antes 🙂', 'erro'); return; }
+    if (!txt) return;
+    if (!verificar()) return;
+    const b = document.getElementById('btnRecado');
+    b.disabled = true;
+    carregando('Enviando recado…');
+    try {
+      await run('salvarRecado', nome(), txt, telao());
+      document.getElementById('recado').value = '';
+      status('✅ Recado enviado!', 'ok');
+      mostrarDepois();
+    } catch (err) { status('Erro: ' + (err.message || err), 'erro'); }
+    carregando(null);
+    b.disabled = false;
+    verificar();
+  }
+</script>
+</body>
+</html>
