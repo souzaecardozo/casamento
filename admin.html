@@ -102,6 +102,19 @@
   </div>
 
   <div class="card">
+    <h2>Moderação dos recados por IA (Gemini)</h2>
+    <p style="margin:0 0 10px;font-size:.88rem">Cada recado escrito é lido pela IA antes de ser salvo. Se ele ofender ou debochar da festa, dos noivos ou dos convidados, não é aceito.</p>
+    <div class="botoes" style="margin-top:0">
+      <input type="password" id="iaChave" placeholder="Cole aqui a chave do Gemini (AI Studio)" autocomplete="off"
+             style="flex:1;min-width:240px;padding:10px;border:1px solid #ddd2c2;border-radius:10px;font-family:inherit;background:var(--marfim)">
+      <button id="btIaSalvar" onclick="salvarIA()">💾 Salvar chave</button>
+      <button class="claro" id="btIaTestar" onclick="testarIA()">🧪 Testar IA</button>
+    </div>
+    <div class="estado"><span class="pill amarelo" id="iaStatus">IA: verificando…</span></div>
+    <div id="iaMsg" style="margin-top:8px;font-size:.85rem"></div>
+  </div>
+
+  <div class="card">
     <h2>O que chegou</h2>
     <div class="filtros" id="filtros">
       <button class="ativo" data-f="todos">Todos</button>
@@ -212,6 +225,7 @@
       const primeira = !CHAVE_TELAO;
       itens = d.itens; CFG = d.config; desvio = d.agora - Date.now();
       if (d.chaveTelao) { CHAVE_TELAO = d.chaveTelao; montarLinks(); }
+      mostrarIA(d.iaConfigurada);
       if (primeira) preencher();
       desenhar(); mostrarEstado();
     } catch (e) { document.getElementById('lista').textContent = 'Erro: ' + (e.message || e); }
@@ -296,7 +310,8 @@
     const icone = it.tipo === 'video' ? '🎥 ' : it.tipo === 'foto' ? '📷 ' : '✉️ ';
     filhos.push(el('div', { class: 'info' }, [el('b', { text: icone + (it.autor || 'Convidado') }), document.createTextNode(quando(it.data))]));
     const tags = [];
-    if (it.oculto) tags.push(el('span', { class: 'vermelho', text: '🙈 Oculto' }));
+    if (it.revisar) tags.push(el('span', { class: 'amarelo', text: '⏳ Revisar (IA estava fora do ar)' }));
+    else if (it.oculto) tags.push(el('span', { class: 'vermelho', text: '🙈 Oculto' }));
     tags.push(it.telao ? el('span', { class: 'verde', text: '📺 No telão' }) : el('span', { class: 'amarelo', text: '🔒 Só noivos' }));
     filhos.push(el('div', { class: 'tags' }, tags));
     filhos.push(el('div', { class: 'acoes' }, [
@@ -327,6 +342,40 @@
     document.getElementById('modal').style.display = 'flex';
   }
   function fechar() { document.getElementById('modal').style.display = 'none'; document.getElementById('modalConteudo').innerHTML = ''; }
+
+  // ---------- IA ----------
+  function mostrarIA(ok, txt) {
+    const s = document.getElementById('iaStatus');
+    s.className = 'pill ' + (ok ? 'verde' : 'amarelo');
+    s.textContent = txt || (ok ? 'IA: ligada' : 'IA: desligada (só o filtro de palavrões)');
+  }
+  function resumoTeste(r) {
+    if (!r.configurada) return 'Nenhuma chave salva.';
+    const f = function (x) { return x.status + (x.motivo ? ' (' + x.motivo + ')' : '') + (x.detalhe ? ' [' + x.detalhe + ']' : ''); };
+    return (r.funcionando ? '✅ A IA está funcionando. ' : '⚠️ A IA não respondeu como esperado. ') +
+      'Teste com recado carinhoso: ' + f(r.bom) + ' • Teste com recado maldoso: ' + f(r.ruim);
+  }
+  async function salvarIA() {
+    const b = document.getElementById('btIaSalvar'); b.disabled = true;
+    document.getElementById('iaMsg').textContent = 'Salvando e testando…';
+    try {
+      const r = await run('salvarChaveIA', CHAVE, document.getElementById('iaChave').value);
+      document.getElementById('iaChave').value = '';
+      mostrarIA(r.configurada && r.funcionando, r.configurada ? (r.funcionando ? 'IA: ligada' : 'IA: chave salva, mas com erro') : null);
+      document.getElementById('iaMsg').textContent = resumoTeste(r);
+    } catch (e) { document.getElementById('iaMsg').textContent = 'Erro: ' + (e.message || e); }
+    b.disabled = false;
+  }
+  async function testarIA() {
+    const b = document.getElementById('btIaTestar'); b.disabled = true;
+    document.getElementById('iaMsg').textContent = 'Testando…';
+    try {
+      const r = await run('testarIA', CHAVE);
+      mostrarIA(r.configurada && r.funcionando, r.configurada ? (r.funcionando ? 'IA: ligada' : 'IA: chave salva, mas com erro') : null);
+      document.getElementById('iaMsg').textContent = resumoTeste(r);
+    } catch (e) { document.getElementById('iaMsg').textContent = 'Erro: ' + (e.message || e); }
+    b.disabled = false;
+  }
 
   preencher();
   carregar();

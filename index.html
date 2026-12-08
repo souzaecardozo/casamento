@@ -401,13 +401,13 @@
     if (!verificar()) return;
     const b = document.getElementById('btnRecado');
     b.disabled = true;
-    carregando('Enviando recado…');
+    carregando('Conferindo e enviando seu recado…');
     try {
       await run('salvarRecado', nome(), txt, telao());
       document.getElementById('recado').value = '';
       status('✅ Recado enviado!', 'ok');
       mostrarDepois();
-    } catch (err) { status('Erro: ' + (err.message || err), 'erro'); }
+    } catch (err) { status(err.message || String(err), 'erro'); }
     carregando(null);
     b.disabled = false;
     verificar();
