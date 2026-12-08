@@ -41,6 +41,13 @@
   #btnTela.oculto { opacity: 0; pointer-events: none; }
   #dica { position: fixed; top: 70px; right: 16px; z-index: 20; padding: 10px 14px; border-radius: 10px;
           background: rgba(42,35,29,.9); color: #F3E9DA; font: 14px Montserrat, sans-serif; display: none; }
+  #espera { position: fixed; inset: 0; background: #FAF6EF; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #espera video { width: 100vw; height: 82vh; object-fit: contain; background: #FAF6EF; }
+  #espera .contagem { text-align: center; padding: 1vh 0 2vh; color: #5E7C9B; font-family: Montserrat, sans-serif; }
+  #espera .contagem span { display: block; font-size: 1.6vw; }
+  #espera .contagem b { display: block; font-size: 4vw; color: #C4567A; font-weight: 600; }
+  #espera .txt { font-family: 'Cormorant Garamond', serif; font-size: 3.4vw; color: #3B322A; text-align: center; }
+  #espera .txt b { display: block; font-family: 'Great Vibes', cursive; font-weight: 400; color: #B8915F; font-size: 3vw; margin-top: 2vh; }
   body.telao { cursor: none; } body.telao.mouse { cursor: default; }
 </style>
 </head>
@@ -82,7 +89,7 @@
     run('listarConteudo', CHAVE, MODO).then(function (d) {
       if (MODO === 'telao' && d.fora) { telaoEspera(d); return; }
       dados = d;
-      if (MODO === 'telao') { emEspera = false; atualizarFila(); if (!timerSlide) proximo(); } else desenharGaleria();
+      if (MODO === 'telao') { clearInterval(timerContagem); emEspera = false; atualizarFila(); if (!timerSlide) proximo(); } else desenharGaleria();
     }).catch(function (e) {
       if (MODO === 'telao' && dados.arquivos.length) return; // sem internet por um instante: o telão continua
       document.getElementById('app').textContent = 'Erro: ' + (e.message || e);
@@ -193,20 +200,45 @@
     return k ? atuais[k] : null;
   }
 
-  // Fora do horário definido no painel: mostra tela de espera
-  let emEspera = false;
+  // Fora do horário definido no painel: antes, passa o vídeo de instruções em loop com a contagem regressiva
+  let emEspera = false, esperaInfo = null, timerContagem = null, desvioRelogio = 0, buscandoInicio = false;
   function telaoEspera(d) {
+    if (d.agora) desvioRelogio = d.agora - Date.now();
+    esperaInfo = d;
+    if (emEspera && document.getElementById('espera') && document.getElementById('espera').getAttribute('data-fora') === d.fora) { atualizarContagem(); return; }
     emEspera = true;
     clearTimeout(timerSlide); timerSlide = null;
     const app = document.getElementById('app');
     app.innerHTML = '';
-    const quando = function (ms) { return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
-    const tela = el('div', { id: 'telao' });
-    tela.appendChild(el('div', { class: 'txt' }, [
-      document.createTextNode(d.fora === 'antes' ? 'Em breve, os recados dos convidados aparecem aqui 💌' : 'Obrigado pelo carinho de todos 💛'),
-      el('b', { text: document.title + (d.fora === 'antes' && d.inicio ? ' • a partir de ' + quando(d.inicio) : '') })
-    ]));
+    const tela = el('div', { id: 'espera', 'data-fora': d.fora });
+    if (d.fora === 'antes') {
+      const v = document.createElement('video');
+      v.src = 'tutorial.mp4'; v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', '');
+      tela.appendChild(v);
+      const p = v.play(); if (p && p.catch) p.catch(function () {});
+      tela.appendChild(el('div', { class: 'contagem' }, [
+        el('span', { text: 'Os recados começam a aparecer no telão em' }),
+        el('b', { id: 'contagem', text: '' })
+      ]));
+    } else {
+      tela.appendChild(el('div', { class: 'txt' }, [document.createTextNode('Obrigado pelo carinho de todos 💛'), el('b', { text: document.title })]));
+    }
     app.appendChild(tela);
+    clearInterval(timerContagem); timerContagem = setInterval(atualizarContagem, 1000);
+    atualizarContagem();
+  }
+  function atualizarContagem() {
+    const c = document.getElementById('contagem');
+    if (!c || !esperaInfo || !esperaInfo.inicio) return;
+    const falta = esperaInfo.inicio - (Date.now() + desvioRelogio);
+    if (falta <= 0) {
+      c.textContent = 'agora!';
+      if (!buscandoInicio) { buscandoInicio = true; setTimeout(function () { buscandoInicio = false; carregar(); }, 1500); }
+      return;
+    }
+    const s = Math.floor(falta / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    const dd = function (n) { return (n < 10 ? '0' : '') + n; };
+    c.textContent = (h ? h + 'h ' : '') + dd(m) + 'min ' + dd(ss) + 's';
   }
 
   function proximo() {
