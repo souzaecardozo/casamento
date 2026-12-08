@@ -270,12 +270,64 @@
     return 'image/jpeg';
   }
 
+  // ---- cópias pequenas para a IA conferir (foto: 1 imagem; vídeo: 4 quadros) ----
+  const LADO_IA = 512;
+  function desenhar(fonte, w, h) {
+    const k = Math.min(1, LADO_IA / Math.max(w, h));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+    cv.getContext('2d').drawImage(fonte, 0, 0, cv.width, cv.height);
+    return cv.toDataURL('image/jpeg', 0.6).split(',')[1] || '';
+  }
+  function comPrazo(p, ms) {
+    return Promise.race([p, new Promise(function (_, falha) { setTimeout(function () { falha(new Error('tempo')); }, ms); })]);
+  }
+  function quadrosFoto(f) {
+    return new Promise(function (ok, falha) {
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = function () { try { ok([desenhar(img, img.naturalWidth, img.naturalHeight)]); } catch (e) { falha(e); } URL.revokeObjectURL(url); };
+      img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('imagem')); };
+      img.src = url;
+    });
+  }
+  function quadrosVideo(f) {
+    return new Promise(function (ok, falha) {
+      const url = URL.createObjectURL(f);
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      const fotos = [];
+      const marcas = [0.1, 0.35, 0.65, 0.9];
+      function fim(e) { URL.revokeObjectURL(url); v.removeAttribute('src'); try { v.load(); } catch (x) {} if (fotos.length) ok(fotos); else falha(e || new Error('video')); }
+      function proximo() {
+        if (fotos.length >= marcas.length) return fim();
+        const d = isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
+        v.currentTime = Math.min(d - 0.05, Math.max(0.05, d * marcas[fotos.length]));
+      }
+      v.onseeked = function () {
+        try { if (v.videoWidth) fotos.push(desenhar(v, v.videoWidth, v.videoHeight)); else return fim(); } catch (e) { return fim(e); }
+        proximo();
+      };
+      v.onloadeddata = function () { proximo(); };
+      v.onerror = function () { fim(new Error('video')); };
+      v.src = url;
+      v.load();
+    });
+  }
+  async function quadrosParaIA(f) {
+    try {
+      const video = mimeDe(f).indexOf('video/') === 0;
+      return await comPrazo(video ? quadrosVideo(f) : quadrosFoto(f), video ? 20000 : 10000);
+    } catch (e) { return []; } // sem quadros: o servidor guarda para os noivos revisarem
+  }
+
   async function enviarArquivo(f, i, n) {
     if (f.size > MAX_MB * 1024 * 1024) throw new Error('"' + f.name + '" passa de ' + MAX_MB + ' MB.');
     const tipo = mimeDe(f).indexOf('video/') === 0 ? 'vídeo' : 'foto';
     const rotulo = 'Enviando ' + (n > 1 ? (i + 1) + ' de ' + n : 'sua ' + tipo).replace('sua vídeo', 'seu vídeo') + '…';
-    carregando('Preparando envio…', 0);
-    const sessao = await run('iniciarUpload', f.name, mimeDe(f), f.size, nome(), telao());
+    carregando(tipo === 'vídeo' ? 'Conferindo seu vídeo…' : 'Conferindo sua foto…');
+    const quadros = await quadrosParaIA(f);
+    const sessao = await run('iniciarUpload', f.name, mimeDe(f), f.size, nome(), telao(), quadros);
     carregando(rotulo, 1);
     for (let ini = 0; ini < f.size; ini += CHUNK) {
       const fim = Math.min(ini + CHUNK, f.size);
@@ -296,7 +348,7 @@
     let ok = 0;
     for (let i = 0; i < lista.length; i++) {
       try { barra(0); await enviarArquivo(lista[i], i, lista.length); ok++; }
-      catch (err) { status('Erro: ' + (err.message || err), 'erro'); }
+      catch (err) { status(err.message || String(err), 'erro'); }
     }
     barra(null);
     carregando(null);
