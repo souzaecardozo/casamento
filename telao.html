@@ -48,6 +48,12 @@
   #espera .contagem b { display: block; font-size: 4vw; color: #C4567A; font-weight: 600; }
   #espera .txt { font-family: 'Cormorant Garamond', serif; font-size: 3.4vw; color: #3B322A; text-align: center; }
   #espera .txt b { display: block; font-family: 'Great Vibes', cursive; font-weight: 400; color: #B8915F; font-size: 3vw; margin-top: 2vh; }
+  #vazio { position: fixed; inset: 0; background: #FAF6EF; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 2vw; }
+  #vazio video { width: 68vw; max-height: 92vh; object-fit: contain; }
+  #vazio .qrbox { width: 24vw; background: #fff; border: 2px solid #EFE6D8; border-radius: 2vw; padding: 1.6vw; text-align: center; color: #3B322A; font-family: Montserrat, sans-serif; box-shadow: 0 1vw 3vw rgba(59,50,42,.12); }
+  #vazio .qrbox img { width: 100%; display: block; }
+  #vazio .qrbox b { display: block; font-size: 1.9vw; margin-top: 1vw; }
+  #vazio .qrbox span { display: block; font-size: 1.4vw; color: #5E7C9B; margin-top: .4vw; }
   body.telao { cursor: none; } body.telao.mouse { cursor: default; }
 </style>
 </head>
@@ -244,11 +250,23 @@
   function proximo() {
     if (emEspera) return;
     const app = document.getElementById('app');
-    app.innerHTML = '';
-    const tela = el('div', { id: 'telao' });
     const it = escolher();
+    if (it || !document.getElementById('vazio')) app.innerHTML = '';
+    const tela = el('div', { id: 'telao' });
     if (!it) {
-      tela.appendChild(el('div', { class: 'txt', text: 'Escaneie o QR Code e deixe seu recado! 💌' }));
+      // Ainda não chegou nenhum recado: vídeo de instruções em loop + QR Code, até chegar o primeiro
+      if (!document.getElementById('vazio')) {
+        const v = document.createElement('video');
+        v.src = 'tutorial.mp4'; v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', '');
+        app.appendChild(el('div', { id: 'vazio' }, [v, el('div', { class: 'qrbox' }, [
+          el('img', { src: 'qr.png', alt: 'QR Code' }),
+          el('b', { text: 'Aponte a câmera aqui' }),
+          el('span', { text: 'e deixe seu recado 💌' })
+        ])]));
+        const pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
+      }
+      timerSlide = setTimeout(proximo, 5000);
+      return;
     } else {
       if (it.tipo === 'recado') {
         tela.appendChild(el('div', { class: 'txt' }, [document.createTextNode('“' + it.texto + '”'), el('b', { text: '— ' + it.autor })]));
